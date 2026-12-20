@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Aether Extractor",
+  "version": "1.0",
+  "description": "Extract website audio in real-time and stream it directly to your Arcane Deck player.",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:53196/*",
+    "http://127.0.0.1:53196/*"
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:53196/*",
+        "http://127.0.0.1:53196/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ]
+}

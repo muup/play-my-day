@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 300px;
+      padding: 15px;
+      background-color: #0b0813;
+      color: #f0ebf8;
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      margin: 0;
+      border: 1px solid #cfa751;
+      box-shadow: inset 0 0 20px rgba(157, 78, 221, 0.2);
+    }
+    h2 {
+      font-size: 1.1rem;
+      margin: 0 0 15px 0;
+      color: #cfa751;
+      text-align: center;
+      letter-spacing: 2px;
+      border-bottom: 1px solid rgba(207, 167, 81, 0.3);
+      padding-bottom: 8px;
+    }
+    .status-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      background: rgba(13, 10, 20, 0.8);
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(157, 78, 221, 0.3);
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #7b2cbf;
+      box-shadow: 0 0 8px rgba(123, 44, 191, 0.6);
+    }
+    .status-dot.active {
+      background-color: #00f0ff;
+      box-shadow: 0 0 10px #00f0ff;
+      animation: pulse 1.5s infinite;
+    }
+    .status-text {
+      font-size: 0.8rem;
+      color: #9b8fa9;
+    }
+    .target-tab {
+      font-size: 0.75rem;
+      color: #00f0ff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+      margin-top: 4px;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    button {
+      background: linear-gradient(135deg, #1b0c30, #381254);
+      border: 1px solid #9d4edd;
+      color: #f0ebf8;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+      letter-spacing: 1px;
+    }
+    button:hover {
+      border-color: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+      transform: translateY(-1px);
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button.stop-btn {
+      background: linear-gradient(135deg, #4a0e17, #8b0000);
+      border-color: #ff3b30;
+    }
+    button.stop-btn:hover {
+      border-color: #ff9500;
+      box-shadow: 0 0 10px rgba(255, 59, 48, 0.4);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      border-color: rgba(157, 78, 221, 0.1);
+    }
+    @keyframes pulse {
+      0% { opacity: 0.5; }
+      50% { opacity: 1; }
+      100% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <h2>AETHER EXTRACTOR</h2>
+  <div class="status-container">
+    <div class="status-dot" id="indicator"></div>
+    <div class="status-text">
+      <span id="status-label">READY TO CAPTURE</span>
+      <div class="target-tab" id="target-tab-title">Fetching tab info...</div>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="start-btn">HARVEST TAB AUDIO</button>
+    <button id="stop-btn" class="stop-btn" style="display: none;">SEVER & TRANSMIT</button>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

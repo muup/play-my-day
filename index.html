@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retrowave 700 | Aether Music Hub</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="A premium 1970s wood-panel audio console merging YouTube, Spotify, local files, and browser capture feeds in one unified dashboard. Complete with stereo VU meters, graphic equalizer sliders, and acoustic balance dials.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📻</text></svg>">
+  
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background Canvas for retro smoke/spark lines -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <div class="app-container">
+    <!-- Header Console -->
+    <header class="arcane-header">
+      <div class="header-logo">
+        <button class="power-btn" id="power" aria-label="Power"><i class="ti ti-power"></i></button>
+        <h1>RETROWAVE 700</h1>
+        <span class="system-tag">AETHER CORE</span>
+      </div>
+      
+      <div class="system-status">
+        <div class="status-meter">
+          <label>AETHER ENERGY</label>
+          <div class="meter-bar"><div class="meter-fill" id="mana-level"></div></div>
+        </div>
+        <div class="mode-selector">
+          <span class="mode-label">VIEWPORT MODE</span>
+          <div class="toggle-switch">
+            <input type="checkbox" id="view-mode-toggle">
+            <label for="view-mode-toggle">
+              <span class="toggle-text audio">AUDIO</span>
+              <span class="toggle-text video">VIDEO</span>
+              <span class="toggle-handle"></span>
+            </label>
+          </div>
+        </div>
+        <button class="settings-toggle-btn" id="btn-settings" title="Calibrate Console Cores">
+          <i class="ti ti-settings" style="font-size: 20px;"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Slide-out Configurations Drawer -->
+    <div class="settings-drawer" id="settings-drawer">
+      <div class="settings-drawer-content">
+        <h3 class="settings-title"><i class="ti ti-adjustments-horizontal"></i> CONSOLE CALIBRATIONS</h3>
+        
+        <div class="setting-row">
+          <label for="spotify-client-id">SPOTIFY CLIENT ID</label>
+          <input type="text" id="spotify-client-id" placeholder="Paste your Spotify Client ID">
+        </div>
+        
+        <div class="setting-row">
+          <label>REDIRECT URI (FOR DEV DASHBOARD)</label>
+          <div class="copy-input-group">
+            <input type="text" id="spotify-redirect-uri" value="http://localhost:53196/" readonly>
+            <button class="arcane-btn" id="btn-copy-uri" type="button">COPY</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <label for="yt-api-key">YOUTUBE API KEY (OPTIONAL)</label>
+          <input type="password" id="yt-api-key" placeholder="For searching catalog lists">
+        </div>
+
+        <div class="settings-actions">
+          <button class="arcane-btn btn-save" id="btn-save-settings" type="button">LOCK CONFIGS</button>
+          <button class="arcane-btn btn-spotify-connect" id="btn-spotify-connect" type="button">CONNECT SPOTIFY</button>
+          <button class="arcane-btn btn-close-settings" id="btn-close-settings" type="button">CLOSE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Workspace Grid -->
+    <main class="arcane-grid">
+      
+      <!-- Left Column: Transmuter Search & Queue -->
+      <section class="panel link-transmuter-panel" id="panel-queue">
+        <h2 class="panel-title"><i class="ti ti-search"></i> TRANSMUTER & QUEUE</h2>
+        <div class="panel-content">
+          <!-- Multi-source search bar -->
+          <div class="search-section">
+            <label for="search-input" class="retro-label">SEARCH CATALOGS OR PASTE LINK</label>
+            <div class="search-input-wrapper">
+              <input type="text" id="search-input" placeholder="Type keywords or paste URLs...">
+              <button class="arcane-btn" id="btn-search" type="button">SEARCH</button>
+            </div>
+            
+            <div class="search-tabs">
+              <button class="search-tab active" data-source="youtube" type="button">YOUTUBE</button>
+              <button class="search-tab" data-source="spotify" type="button">SPOTIFY</button>
+              <button class="search-tab" data-source="local" type="button">LOCAL</button>
+            </div>
+            
+            <div class="search-results-container">
+              <div class="search-results-list" id="search-results">
+                <p class="search-idle">Enter keywords to manifest streams...</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Local Drag Drop Zone -->
+          <div class="local-binding-section">
+            <div class="local-dropzone" id="local-dropzone">
+              <span class="dropzone-rune"><i class="ti ti-cloud-upload"></i></span>
+              <p>DRAG & DROP LOCAL FILES HERE</p>
+              <span class="dropzone-sub">or click to browse local files</span>
+              <input type="file" id="local-file-input" multiple accept="audio/*" class="hidden">
+            </div>
+          </div>
+          
+          <!-- Extractor helper -->
+          <div class="extension-helper-banner" id="extension-banner">
+            <span class="banner-icon"><i class="ti ti-plug"></i></span>
+            <div class="banner-text">
+              <h4>AETHER EXTRACTOR READY</h4>
+              <p>Load the Chrome extension to extract tab audio streams!</p>
+            </div>
+            <div class="extension-status-dot" id="ext-status-dot"></div>
+          </div>
+
+          <!-- Queue Header -->
+          <div class="queue-header">
+            <h3>SOUL QUEUE</h3>
+            <span class="queue-count" id="queue-counter">0 TRACKS BINDED</span>
+          </div>
+
+          <!-- Queue Table -->
+          <div class="queue-list-container">
+            <table class="queue-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>SRC</th>
+                  <th>TRACK</th>
+                  <th>ARTIST</th>
+                  <th>SEVER</th>
+                </tr>
+              </thead>
+              <tbody id="queue-body">
+                <!-- Tracks dynamically added -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Column: Retrowave 700 Audio Console Device -->
+      <section class="panel deck-viewport-panel" id="panel-viewport">
+        <!-- Wood Paneling Shell Frame -->
+        <div class="wood-shell-left"></div>
+        <div class="wood-shell-right"></div>
+        
+        <!-- AUDIO VIEW: Brushed Metal Console controls -->
+        <div class="viewport-content active" id="audio-viewport">
+          <div class="device-face">
+            <div id="controls-console">
+              
+              <!-- LCD Amber Status Display -->
+              <div class="display">
+                <div class="display-meta">
+                  <div class="display-title" id="track-title">SYSTEM OFFLINE</div>
+                  <div class="display-artist" id="track-artist">CALIBRATE TRANSMUTER</div>
+                </div>
+                <div class="display-time" id="track-time">0:00</div>
+              </div>
+
+              <!-- Stereo Segment VU Meters -->
+              <div id="vu-meter-row">
+                <span class="vu-label">L CH</span>
+                <div id="vu"></div>
+                <span class="vu-label">R CH</span>
+              </div>
+
+              <!-- Progress Bar Slider -->
+              <div id="progress-track">
+                <div id="progress-fill"></div>
+                <div id="progress-handle"></div>
+              </div>
+
+              <!-- Transport controls -->
+              <div class="transport">
+                <button id="btn-shuffle" title="Shuffle Mode"><i class="ti ti-arrows-shuffle" style="font-size:16px"></i></button>
+                <button id="btn-prev" title="Previous Track"><i class="ti ti-player-skip-back" style="font-size:18px"></i></button>
+                <button id="btn-play" title="Play / Pause"><i class="ti ti-player-play" style="font-size:20px"></i></button>
+                <button id="btn-next" title="Next Track"><i class="ti ti-player-skip-forward" style="font-size:18px"></i></button>
+                <button id="btn-repeat" title="Repeat Mode"><i class="ti ti-repeat" style="font-size:16px"></i></button>
+              </div>
+
+              <!-- Rotary Dials Row -->
+              <div class="knobs-row">
+                <div class="knob-wrap">
+                  <div class="knob" id="knob-vol"><div class="knob-indicator"></div></div>
+                  <div class="knob-label">VOL <span id="val-vol">70</span></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob" id="knob-bass"><div class="knob-indicator"></div></div>
+                  <div class="knob-label">BASS <span id="val-bass">50</span></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob" id="knob-treble"><div class="knob-indicator"></div></div>
+                  <div class="knob-label">TREBLE <span id="val-treble">50</span></div>
+                </div>
+                <div class="knob-wrap">
+                  <div class="knob" id="knob-balance"><div class="knob-indicator"></div></div>
+                  <div class="knob-label">BAL <span id="val-balance">50</span></div>
+                </div>
+              </div>
+
+              <!-- 5-Band Graphic Equalizer sliders -->
+              <div id="eq-section">
+                <div class="eq-header">GRAPHIC EQUALIZER</div>
+                <div id="eq"></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- VIDEO VIEW: Floating Magical Mirror Frame -->
+        <div class="viewport-content" id="video-viewport">
+          <div class="magical-mirror">
+            <div class="mirror-inset">
+              <div id="youtube-player" class="embedded-player"></div>
+              <div id="spotify-player-container" class="embedded-player hidden">
+                <iframe id="spotify-iframe" src="" width="100%" height="100%" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
+              </div>
+              <div id="direct-audio-screen" class="embedded-player hidden">
+                <div class="nebula-bg"></div>
+                <div class="glow-orb-visualizer"></div>
+                <div class="screen-track-details">
+                  <h3 id="screen-title">Direct Local Mode</h3>
+                  <p id="screen-artist">Aether Engine Active</p>
+                </div>
+              </div>
+              <div class="mirror-overlay"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Scroll of Lyrics -->
+      <section class="panel lyrics-panel" id="panel-lyrics">
+        <h2 class="panel-title"><i class="ti ti-notes"></i> SCROLL OF LYRICS</h2>
+        <div class="panel-content lyrics-scroll-container">
+          <div class="scroll-gear-decor top">
+            <i class="ti ti-settings gear-spinner"></i>
+            <div class="scroll-bar"></div>
+            <i class="ti ti-settings gear-spinner"></i>
+          </div>
+
+          <div class="lyrics-view" id="lyrics-lines">
+            <p class="lyrics-idle">Load a track from the queue to retrieve its magical lyrics.</p>
+          </div>
+
+          <div class="scroll-gear-decor bottom">
+            <i class="ti ti-settings gear-spinner slow"></i>
+            <div class="scroll-bar"></div>
+            <i class="ti ti-settings gear-spinner slow"></i>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Audio Element for local/direct stream playback -->
+  <audio id="audio-core" crossorigin="anonymous"></audio>
+
+  <!-- YouTube IFrame API Script Loader -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  
+  <!-- jsmediatags for client-side local ID3 metadata parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+
+  <!-- Spotify Web Playback SDK -->
+  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+  
+  <!-- Main Script -->
+  <script src="app.js"></script>
+</body>
+</html>
